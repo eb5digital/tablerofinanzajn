@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero Financiero — Novacek Dental</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a; --surface: #111111; --surface2: #1a1a1a;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #f0f0f0; --text2: #999; --text3: #555;
+  --cyan: #00d9ff; --cyan-dim: rgba(0,217,255,0.1); --cyan-b: rgba(0,217,255,0.3);
+  --red: #ff4d4d; --red-dim: rgba(255,77,77,0.1);
+  --amber: #f5a623; --amber-dim: rgba(245,166,35,0.1);
+  --green: #2ecc71; --green-dim: rgba(46,204,113,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+header { border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(10,10,10,0.96); backdrop-filter: blur(12px); z-index: 100; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.logo-text { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+.hdate { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+main { padding: 28px 32px; max-width: 1160px; margin: 0 auto; }
+.slabel { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); margin: 24px 0 10px; }
+.slabel:first-child { margin-top: 0; }
+.mg4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.mg3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.mg2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.mc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+.mc::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.mc.r::before { background: var(--red); } .mc.a::before { background: var(--amber); }
+.mc.g::before { background: var(--green); } .mc.c::before { background: var(--cyan); }
+.mc .lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.mc .val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; line-height: 1; }
+.mc.r .val { color: var(--red); } .mc.a .val { color: var(--amber); }
+.mc.g .val { color: var(--green); } .mc.c .val { color: var(--cyan); }
+.mc .sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+.prog { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; }
+.prog-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
+.prog-lbl { font-size: 13px; color: var(--text2); }
+.prog-num { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; }
+.prog-pct { font-size: 12px; color: var(--amber); text-align: right; margin-top: 2px; }
+.track { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+.fill { height: 6px; border-radius: 4px; background: var(--amber); transition: width 1.2s ease; }
+.prog-sub { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); margin-top: 5px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.tb { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 5px 13px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text3); cursor: pointer; transition: all .15s; }
+.tb:hover { color: var(--text2); border-color: var(--border2); }
+.tb.on { background: var(--cyan-dim); border-color: var(--cyan-b); color: var(--cyan); }
+.panel { display: none; } .panel.on { display: block; }
+.dt { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.dt table { width: 100%; border-collapse: collapse; }
+.dt th { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 400; }
+.dt th.r { text-align: right; }
+.dt td { padding: 10px 16px; font-size: 13px; color: var(--text2); border-bottom: 1px solid var(--border); }
+.dt tr:last-child td { border-bottom: none; }
+.dt td.r { text-align: right; font-family: 'DM Mono', monospace; font-size: 12px; }
+.dt td.n { color: var(--text); } .dt td.red { color: var(--red); }
+.dt td.grn { color: var(--green); } .dt td.amb { color: var(--amber); }
+.dt td.cyn { color: var(--cyan); } .dt td.gray { color: var(--text3); }
+.dt tr:hover td { background: rgba(255,255,255,0.015); }
+.dt tr.tot td { border-top: 1px solid var(--border2); color: var(--text); font-weight: 500; border-bottom: none; }
+.bdg { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: .03em; }
+.bdg.r { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,77,77,0.2); }
+.bdg.a { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+.bdg.g { background: var(--green-dim); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
+.bdg.c { background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--cyan-b); }
+.al-list { display: flex; flex-direction: column; gap: 8px; }
+.al-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--text2); }
+.nota { background: var(--surface2); border-left: 2px solid var(--cyan-b); padding: 12px 16px; font-size: 12px; color: var(--text2); margin-bottom: 8px; line-height: 1.6; }
+footer { border-top: 1px solid var(--border); padding: 18px 32px; margin-top: 48px; display: flex; justify-content: space-between; }
+footer p { font-size: 11px; color: var(--text3); }
+@media(max-width: 768px) {
+  header { padding: 14px 16px; } main { padding: 18px 16px; }
+  .mg4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mg2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="dot"></div><span class="logo-text">Novacek Dental · Tablero Financiero</span></div>
+  <span class="hdate">Estado al 07/04/2026</span>
+</header>
+
+<main>
+
+<div class="slabel">Posición de caja</div>
+<div class="mg4" style="margin-bottom:10px;">
+  <div class="mc r"><div class="lbl">Caja operativa real</div><div class="val">$1,96M</div><div class="sub">Bancos + pesos físicos</div></div>
+  <div class="mc r"><div class="lbl">Egresos comprometidos Abril</div><div class="val">$53,3M</div><div class="sub">Sueldos + proveedores + imp.</div></div>
+  <div class="mc g"><div class="lbl">Ingresos ciertos Abril</div><div class="val">$6,85M</div><div class="sub">Cuotas + contado + cheques</div></div>
+  <div class="mc r"><div class="lbl">Brecha de caja</div><div class="val">-$46,4M</div><div class="sub">Depende de ops. pendientes</div></div>
+</div>
+<div class="mg3" style="margin-bottom:10px;">
+  <div class="mc c"><div class="lbl">Inversiones BBVA</div><div class="val">$28,0M</div><div class="sub">Reservado — remesa fábrica</div></div>
+  <div class="mc a"><div class="lbl">Dólares físicos</div><div class="val">1.400 USD</div><div class="sub">$10,9M — cuota CMB</div></div>
+  <div class="mc a"><div class="lbl">Ops. pendientes a cerrar</div><div class="val">$31,35M</div><div class="sub">4 operaciones activas</div></div>
+</div>
+
+<div class="slabel">Objetivo comercial — Abril 2026</div>
+<div class="prog" style="margin-bottom:10px;">
+  <div class="prog-top">
+    <div class="prog-lbl">Venta acumulada vs. objetivo mensual</div>
+    <div><div class="prog-num">$83,5M</div><div class="prog-pct">40% alcanzado · $1,6M vendido al día de hoy</div></div>
+  </div>
+  <div class="track"><div class="fill" id="pbar" style="width:0%"></div></div>
+  <div class="prog-sub"><span>$0</span><span>$41,7M (50%)</span><span>$83,5M</span></div>
+</div>
+
+<div class="slabel">Detalle</div>
+<div class="tabs">
+  <button class="tb on" onclick="tab('egresos',this)">Egresos Abril</button>
+  <button class="tb" onclick="tab('ingresos',this)">Ingresos</button>
+  <button class="tb" onclick="tab('cuotas',this)">Cuotas a cobrar</button>
+  <button class="tb" onclick="tab('pendientes',this)">Ops. pendientes</button>
+  <button class="tb" onclick="tab('proveedores',this)">Proveedores</button>
+  <button class="tb" onclick="tab('comex',this)">Deuda COMEX</button>
+  <button class="tb" onclick="tab('cheques',this)">Cheques en cartera</button>
+  <button class="tb" onclick="tab('alertas',this)">Alertas</button>
+</div>
+
+<div id="p-egresos" class="panel on">
+  <div class="mg2">
+    <div class="dt"><table>
+      <thead><tr><th>Pendientes Marzo 2026</th><th class="r">Importe</th></tr></thead>
+      <tbody>
+        <tr><td class="n">Jardín de Paz</td><td class="r red">$779.200</td></tr>
+        <tr><td class="n">Honorarios Arnaldo</td><td class="r red">$1.815.000</td></tr>
+        <tr><td class="n">Honorarios Estudio</td><td class="r red">$1.905.000</td></tr>
+        <tr><td class="n">ROAS Marketing</td><td class="r red">$725.000</td></tr>
+        <tr><td class="n">Honorarios Alonso</td><td class="r red">$617.308</td></tr>
+        <tr><td class="n">Expensas 2129</td><td class="r red">$2.810.000</td></tr>
+        <tr><td class="n">Ingresos Brutos</td><td class="r red">$2.409.650</td></tr>
+        <tr><td class="n">Sueldos Marzo (pendiente)</td><td class="r red">$13.000.000</td></tr>
+        <tr class="tot"><td>Total</td><td class="r red">$24.061.158</td></tr>
+      </tbody>
+    </table></div>
+    <div class="dt"><table>
+      <thead><tr><th>Compromisos Abril 2026</th><th class="r">Importe</th></tr></thead>
+      <tbody>
+        <tr><td class="n">Servicios (EDESUR, AGIP, Claro...)</td><td class="r red">$2.974.200</td></tr>
+        <tr><td class="n">OSDE JN</td><td class="r red">$3.450.000</td></tr>
+        <tr><td class="n">Olveira</td><td class="r red">$1.393.529</td></tr>
+        <tr><td class="n">García Alejandro</td><td class="r red">$936.640</td></tr>
+        <tr><td class="n">Mercado Pago</td><td class="r red">$1.200.000</td></tr>
+        <tr><td class="n">Honorarios + ROAS + Alonso</td><td class="r red">$3.140.000</td></tr>
+        <tr><td class="n">Otros proveedores</td><td class="r red">$454.800</td></tr>
+        <tr><td class="n">Impuestos sindicales</td><td class="r red">$350.000</td></tr>
+        <tr><td class="n">Expensas (5 propiedades)</td><td class="r red">$4.302.000</td></tr>
+        <tr><td class="n">SUSS + Personales + Ganancias</td><td class="r red">$4.699.000</td></tr>
+        <tr><td class="n">Tarjeta corporativa + cheques emitidos</td><td class="r red">$4.297.000</td></tr>
+        <tr class="tot"><td>Total</td><td class="r red">$29.197.169</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="p-ingresos" class="panel">
+  <div class="mg2">
+    <div class="dt"><table>
+      <thead><tr><th>Ingresos ciertos Abril</th><th class="r">Importe</th></tr></thead>
+      <tbody>
+        <tr><td class="n">Cuotas a cobrar Abril (6 clientes)</td><td class="r grn">$3.038.441</td></tr>
+        <tr><td class="n">Deuda contado — P. Rodríguez</td><td class="r grn">$1.341.000</td></tr>
+        <tr><td class="n">Deuda contado — Plan Odont. Integra</td><td class="r grn">$930.000</td></tr>
+        <tr><td class="n">Deuda contado — CB Dental Group</td><td class="r grn">$188.334</td></tr>
+        <tr><td class="n">Cheques en cartera vto. Abril</td><td class="r grn">$1.349.062</td></tr>
+        <tr class="tot"><td>Total cierto</td><td class="r grn">$6.846.837</td></tr>
+      </tbody>
+    </table></div>
+    <div class="dt"><table>
+      <thead><tr><th>Bancos y tenencias</th><th class="r">Importe</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td class="n">Macro</td><td class="r grn">$300.000</td><td><span class="bdg g">disponible</span></td></tr>
+        <tr><td class="n">BBVA</td><td class="r grn">$70.000</td><td><span class="bdg g">disponible</span></td></tr>
+        <tr><td class="n">Mercado Pago</td><td class="r grn">$190.000</td><td><span class="bdg g">disponible</span></td></tr>
+        <tr><td class="n">Pesos físicos</td><td class="r grn">$1.400.000</td><td><span class="bdg g">disponible</span></td></tr>
+        <tr><td class="n">Inversiones BBVA</td><td class="r gray">$28.000.000</td><td><span class="bdg a">remesa fábrica</span></td></tr>
+        <tr><td class="n">Dólares físicos (1.400 USD)</td><td class="r gray">$10.920.000</td><td><span class="bdg a">cuota CMB</span></td></tr>
+        <tr class="tot"><td>Caja real disponible</td><td class="r grn">$1.960.000</td><td></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="p-cuotas" class="panel">
+  <div class="dt" style="overflow-x:auto;"><table style="min-width:600px;">
+    <thead><tr><th>Cliente</th><th class="r">Saldo total</th><th class="r">Cuotas</th><th class="r">Abril</th><th class="r">Mayo</th><th class="r">Junio</th><th class="r">Julio</th><th class="r">Agosto</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Delgado Bernardo Luis</td><td class="r">$8.883.000</td><td class="r gray">3</td><td class="r gray">—</td><td class="r cyn">$2.961.000</td><td class="r cyn">$2.961.000</td><td class="r cyn">$2.961.000</td><td class="r gray">—</td></tr>
+      <tr><td class="n">Federico Martín Lucchelli</td><td class="r">$4.141.066</td><td class="r gray">4</td><td class="r cyn">$1.035.267</td><td class="r cyn">$1.035.267</td><td class="r cyn">$1.035.267</td><td class="r cyn">$1.035.267</td><td class="r gray">—</td></tr>
+      <tr><td class="n">Verges Juan José</td><td class="r">$3.547.500</td><td class="r gray">5</td><td class="r cyn">$709.500</td><td class="r cyn">$709.500</td><td class="r cyn">$709.500</td><td class="r cyn">$709.500</td><td class="r cyn">$709.500</td></tr>
+      <tr><td class="n">Pablo Damián Santoro</td><td class="r">$2.197.500</td><td class="r gray">4</td><td class="r cyn">$549.375</td><td class="r cyn">$549.375</td><td class="r cyn">$549.375</td><td class="r cyn">$549.375</td><td class="r gray">—</td></tr>
+      <tr><td class="n">Francisco Somoza</td><td class="r">$1.860.750</td><td class="r gray">5</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td></tr>
+      <tr><td class="n">Manion Felipe</td><td class="r">$1.860.750</td><td class="r gray">5</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td><td class="r cyn">$372.150</td></tr>
+      <tr class="tot"><td>Total</td><td class="r">$22.490.566</td><td></td><td class="r cyn">$3.038.442</td><td class="r cyn">$5.999.442</td><td class="r cyn">$5.999.442</td><td class="r cyn">$5.999.442</td><td class="r cyn">$1.453.800</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div id="p-pendientes" class="panel">
+  <div class="dt"><table>
+    <thead><tr><th>Operación</th><th class="r">Importe</th><th>Estado</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Venta SWISS Medical</td><td class="r amb">$19.200.000</td><td><span class="bdg a">negociando</span></td><td style="font-size:12px;color:var(--text3);">Desbloquea pedido a fábrica</td></tr>
+      <tr><td class="n">Sillón Evelin</td><td class="r amb">$5.500.000</td><td><span class="bdg c">12 cuotas</span></td><td style="font-size:12px;color:var(--text3);">Ingreso diferido</td></tr>
+      <tr><td class="n">Sillón CMB</td><td class="r amb">$4.900.000</td><td><span class="bdg a">a facturar</span></td><td style="font-size:12px;color:var(--text3);">Listo para emitir</td></tr>
+      <tr><td class="n">Turbina LED Eve</td><td class="r red">$1.750.000</td><td><span class="bdg r">vence viernes</span></td><td style="font-size:12px;color:var(--red);">Cobro urgente</td></tr>
+      <tr class="tot"><td>Total potencial</td><td class="r amb">$31.350.000</td><td></td><td style="font-size:11px;color:var(--text3);">Si cierran todos: cubre 59% egresos Abril</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div id="p-proveedores" class="panel">
+  <div class="dt" style="overflow-x:auto;"><table style="min-width:580px;">
+    <thead><tr><th>Proveedor</th><th class="r">Total</th><th class="r">Abril</th><th class="r">Mayo</th><th class="r">Junio</th><th class="r">Julio</th><th class="r">Agosto</th><th class="r">Sept.</th></tr></thead>
+    <tbody>
+      <tr><td class="n">MUNTAL</td><td class="r">$3.184.599</td><td class="r red">$796.000</td><td class="r red">$796.000</td><td class="r red">$796.000</td><td class="r red">$796.000</td><td class="r gray">—</td><td class="r gray">—</td></tr>
+      <tr><td class="n">MEGADENTAL</td><td class="r">$8.700.000</td><td class="r red">$1.450.000</td><td class="r red">$1.450.000</td><td class="r red">$1.450.000</td><td class="r red">$1.450.000</td><td class="r red">$1.450.000</td><td class="r red">$1.450.000</td></tr>
+      <tr class="tot"><td>Cuota mensual combinada</td><td class="r">$11.884.599</td><td class="r red">$2.246.000</td><td class="r red">$2.246.000</td><td class="r red">$2.246.000</td><td class="r red">$2.246.000</td><td class="r red">$1.450.000</td><td class="r red">$1.450.000</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div id="p-comex" class="panel">
+  <div class="dt" style="margin-bottom:8px;"><table>
+    <thead><tr><th>Factura</th><th>CSI</th><th>Vencimiento</th><th class="r">USD</th><th class="r">ARS est. (@$7.800)</th></tr></thead>
+    <tbody>
+      <tr><td class="n">W&amp;H</td><td class="gray">254760</td><td class="red">10/05/2026</td><td class="r">45.712,94</td><td class="r red">$356.561.000</td></tr>
+      <tr><td class="n">W&amp;H</td><td class="gray">256966</td><td class="amb">10/06/2026</td><td class="r">33.441,00</td><td class="r amb">$260.839.800</td></tr>
+      <tr><td class="n">W&amp;H STER</td><td class="gray">260000996</td><td class="gray">17/07/2026</td><td class="r">2.547,50</td><td class="r gray">$19.870.500</td></tr>
+      <tr class="tot"><td colspan="3">Total COMEX 2026</td><td class="r red">81.701,44 USD</td><td class="r red">$637.271.300</td></tr>
+    </tbody>
+  </table></div>
+  <div class="nota">Deuda pagada por CB: USD 156.812 convertida a 12 pagos de USD 15.027/mes. Los dólares físicos se acumulan para la 1ra cuota.</div>
+  <div class="nota">Pedido a fábrica bloqueado hasta cerrar negociación SWISS Medical.</div>
+</div>
+
+<div id="p-cheques" class="panel">
+  <div class="dt"><table>
+    <thead><tr><th>Razón social</th><th>Nro.</th><th>Fecha de pago</th><th class="r">Importe</th></tr></thead>
+    <tbody>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002191</td><td class="grn">18/04/2026</td><td class="r grn">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002186</td><td class="grn">20/04/2026</td><td class="r grn">$414.633</td></tr>
+      <tr><td class="n">QUIMICA MAR</td><td class="gray">00000266</td><td class="grn">20/04/2026</td><td class="r grn">$568.304</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002187</td><td class="amb">20/05/2026</td><td class="r amb">$414.633</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002192</td><td class="amb">23/05/2026</td><td class="r amb">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002188</td><td class="gray">19/06/2026</td><td class="r gray">$414.633</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002193</td><td class="gray">20/06/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002189</td><td class="gray">19/07/2026</td><td class="r gray">$414.633</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002194</td><td class="gray">18/07/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002195</td><td class="gray">22/08/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002196</td><td class="gray">19/09/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002197</td><td class="gray">17/10/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002198</td><td class="gray">21/11/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002199</td><td class="gray">19/12/2026</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002200</td><td class="gray">16/01/2027</td><td class="r gray">$367.125</td></tr>
+      <tr><td class="n">CB DENTAL</td><td class="gray">00002201</td><td class="gray">13/02/2027</td><td class="r gray">$367.125</td></tr>
+      <tr class="tot"><td colspan="3">Total cartera</td><td class="r cyn">$6.265.212</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div id="p-alertas" class="panel">
+  <div class="al-list">
+    <div class="al-item"><span>Turbina LED Eve — cobro urgente</span><span class="bdg r">Vence viernes</span></div>
+    <div class="al-item"><span>COMEX W&amp;H #254760 — USD 45.712 vence el 10/05/2026</span><span class="bdg r">33 días</span></div>
+    <div class="al-item"><span>Evelin ausente 13–20 Mayo — cobertura operativa sin definir</span><span class="bdg a">Sin resolver</span></div>
+    <div class="al-item"><span>3 semanas vacaciones adeudadas a Evelin — no costeadas en el calendario</span><span class="bdg r">Sin costear</span></div>
+    <div class="al-item"><span>Negociación SWISS Medical — desbloquea pedido a fábrica y $19,2M</span><span class="bdg a">En proceso</span></div>
+    <div class="al-item"><span>Sillón CMB — listo para facturar $4,9M</span><span class="bdg a">A facturar</span></div>
+    <div class="al-item"><span>IVA JN e IIBB JN en $0 — verificar si corresponde</span><span class="bdg a">Revisar</span></div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p>Novacek Dental · Uso interno · 2026</p>
+  <p>Estado Financiero 07/04/2026</p>
+</footer>
+
+<script>
+setTimeout(function(){ document.getElementById('pbar').style.width = '40%'; }, 400);
+function tab(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.tb').forEach(function(b){ b.classList.remove('on'); });
+  document.getElementById('p-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>
